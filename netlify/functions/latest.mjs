@@ -1,6 +1,6 @@
-// Netlify version of api/latest.js: newest videos from the YouTube channel feed.
+// Netlify version of /api/latest (core in lib/latest-core.js): newest videos from the YouTube channel feed.
 // Videos hidden in the admin page, and videos of spots marked Closed, are left out.
-import handler from "../../api/latest.js";
+import handler from "../../lib/latest-core.js";
 import { getStore } from "@netlify/blobs";
 
 const store = () => getStore({ name: "cholent-chill" });

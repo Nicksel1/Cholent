@@ -11,8 +11,11 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const SRC = path.join(ROOT, "src");
 const OUT = path.join(ROOT, "dist");
 // On Netlify, URL is the site's own address and CONTEXT is "production" for the live site.
-const SITE = (process.env.SITE || process.env.URL || "https://cholent-chill.vercel.app").replace(/\/$/, "");
-const INDEX = process.env.INDEX === "1" || (process.env.NETLIFY === "true" && process.env.CONTEXT === "production" && process.env.INDEX !== "0"); // preview builds stay out of search engines
+// On Vercel, VERCEL_PROJECT_PRODUCTION_URL is the main domain (e.g. cholentandchill.com) and VERCEL_ENV is "production" for the live site.
+const VERCEL_SITE = process.env.VERCEL_PROJECT_PRODUCTION_URL ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL : "";
+const SITE = (process.env.SITE || process.env.URL || VERCEL_SITE || "https://cholent-chill.vercel.app").replace(/\/$/, "");
+const LIVE = (process.env.NETLIFY === "true" && process.env.CONTEXT === "production") || process.env.VERCEL_ENV === "production";
+const INDEX = process.env.INDEX === "1" || (LIVE && process.env.INDEX !== "0"); // preview builds stay out of search engines
 const IG = "https://www.instagram.com/cholent.and.chill/";
 const YT = "https://www.youtube.com/@cholentandchill";
 const FB = "https://www.facebook.com/CholentnChill";
@@ -83,7 +86,7 @@ const thumb = (id) => id ? localThumb(id) || `https://i.ytimg.com/vi/${id}/${vid
 // ---------- review dates ----------
 // A review's date is the day written in its video's description (when there is one), otherwise the upload date.
 // Descriptions come from the YouTube feed (newest videos) and from videos-raw.json (the saved list).
-const latestApi = createRequire(import.meta.url)("../api/latest.js");
+const latestApi = createRequire(import.meta.url)("../lib/latest-core.js");
 let feed = null;
 try {
   feed = await Promise.race([
@@ -142,6 +145,11 @@ let admin = { edits: {}, videos: [] };
 const ADMIN_URL = process.env.ADMIN_DATA_URL || (process.env.URL ? process.env.URL.replace(/\/$/, "") + "/api/data" : "");
 if (ADMIN_URL) {
   try { admin = { ...admin, ...(await (await fetch(ADMIN_URL, { signal: AbortSignal.timeout(10000) })).json()) }; }
+  catch (e) { console.log("Admin data not reachable at build time:", e.message); }
+} else if (process.env.VERCEL) {
+  // On Vercel, read it straight from the storage (works on the very first deploy, before the site is online).
+  // Storage not connected yet: use the copy saved when the site moved from Netlify.
+  try { admin = { ...admin, ...(process.env.BLOB_READ_WRITE_TOKEN ? await (await import("../lib/vercel-store.mjs")).readData() : (await import("../lib/admin-seed.mjs")).default) }; }
   catch (e) { console.log("Admin data not reachable at build time:", e.message); }
 }
 const HIDDEN_VIDEOS = new Set(admin.videos || []);
