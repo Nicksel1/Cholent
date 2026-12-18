@@ -961,3 +961,14 @@ form.add .btn:hover{background:var(--ink);color:var(--paper);border-color:var(--
 a,button,summary,.btn,.chip,.icon-btn,.frame,.row>a,.top-card a,.ep,.f-card{-webkit-tap-highlight-color:transparent}
 .btn,.chip,.icon-btn,.menu summary,.menu-panel a,.menu-social a,.frame,.ep,.act,.nav a,.logo,.f-card,.map-toggle,.stamp,.hero-cta a{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .icon-btn svg,.btn svg,.menu-social svg,.f-card svg{pointer-events:none}
+
+/* Terms of Use page */
+.terms{padding:40px 0 64px}
+.terms .wrap{max-width:760px}
+.terms h1{margin:0 0 6px}
+.terms .upd{color:var(--ink-3);font-size:14px;margin:0 0 24px}
+.terms h2{font-size:20px;margin:32px 0 8px}
+.terms p,.terms li{color:var(--ink-2);line-height:1.65;font-size:16px}
+.terms ul{padding-left:22px;margin:8px 0}
+.terms li{margin:4px 0}
+.ftr .base a{color:inherit}
