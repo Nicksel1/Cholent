@@ -6,6 +6,7 @@ import { REVIEWS, VISITS } from "../src/data/reviews.mjs";
 import { NAMES_EN, autoEn } from "../src/data/names-en.mjs";
 import { syncVideos } from "./youtube.mjs";
 import { autoSpots } from "./auto-spots.mjs";
+import { TERMS_HTML } from "../src/terms.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const SRC = path.join(ROOT, "src");
@@ -305,7 +306,7 @@ const footer = () => `<footer class="ftr"><div class="wrap">
 <div><p class="fh">More cities</p><ul>${CITY_PAGES.slice(6, 12).map((c) => `<li><a href="/cities/${citySlug(c)}/">${esc(c)}</a></li>`).join("")}<li><a href="/#locations">All locations</a></li></ul></div>
 <div><p class="fh">Follow</p><ul><li><a href="${IG}" target="_blank" rel="noopener">Instagram</a></li><li><a href="${YT}" target="_blank" rel="noopener">YouTube</a></li><li><a href="/#add">Add a location</a></li></ul></div>
 <p class="legal"><strong>Please note:</strong> Cholent &amp; Chill is an independent review and directory platform, not the businesses listed. Hechsherim, opening hours, prices, addresses and whether a place is still open can change at any time, so always check with the business directly before you go. Ratings and reviews are personal opinions. Cholent &amp; Chill is not responsible for any business, its kashrut, its food or service, or anyone's experience there.</p>
-<div class="base"><span>© ${new Date().getFullYear()} Cholent &amp; Chill</span><span><a href="/admin/" style="color:inherit;text-decoration:none">Admin</a></span></div>
+<div class="base"><span>© ${new Date().getFullYear()} Cholent &amp; Chill · <a href="/terms/">Terms of Use</a></span><span><a href="/admin/" style="color:inherit;text-decoration:none">Admin</a></span></div>
 </div></footer>
 <dialog class="player" id="player" aria-label="Video"><div class="box"><button class="icon-btn x" type="button" data-close aria-label="Close video">${ICON.x}</button><iframe title="Episode" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></dialog>`;
 
@@ -746,8 +747,11 @@ write("admin/index.html", fs.readFileSync(path.join(SRC, "admin.html"), "utf8").
 if (fs.existsSync(path.join(SRC, "mockups.html"))) write("mockups/index.html", fs.readFileSync(path.join(SRC, "mockups.html"), "utf8"));
 for (const s of spots) write(`spots/${s.id}/index.html`, spotPage(s));
 for (const c of CITY_PAGES) write(`cities/${citySlug(c)}/index.html`, cityPage(c));
+write("terms/index.html", head({ title: "Terms of Use | Cholent & Chill", desc: "Terms of Use for Cholent & Chill, the independent cholent review and directory site: kashrut, reviews, business listings, privacy and more.", url: "/terms/" }) + header(false) + `<main id="main" class="terms"><div class="wrap"><h1>Terms of Use</h1>
+${TERMS_HTML}
+</div></main>` + footer() + "</body></html>");
 write("404.html", head({ title: "Not found | Cholent & Chill", desc: "This page doesn't exist.", url: "/404" }) + header(false) + `<main id="main" class="notfound"><div class="wrap"><h1>Empty pot.</h1><p><a class="btn" href="/">Home</a></p></div></main>` + footer() + "</body></html>");
-const urls = ["/", ...CITY_PAGES.map((c) => `/cities/${citySlug(c)}/`), ...spots.map((s) => s.url)];
+const urls = ["/", "/terms/", ...CITY_PAGES.map((c) => `/cities/${citySlug(c)}/`), ...spots.map((s) => s.url)];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", INDEX ? `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n` : "User-agent: *\nDisallow: /\n");
 write("data/spots.json", JSON.stringify(spots.map((s) => ({ id: s.id, auto: s.auto ? (s.autoPin ? "pin" : "yes") : undefined, name: s.name, nameEn: s.en || "", city: s.city || "", address: s.address || "", days: s.days, kosher: s.kosher || "", phone: s.phone || "", lat: s.lat ?? null, lng: s.lng ?? null, placeId: s.placeId || "", score: s.score, verdict: s.review?.verdict || "", video: s.video || "", ep: s.review?.ep || "", price: s.review?.price || "" }))));
