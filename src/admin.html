@@ -79,6 +79,7 @@ body{background:var(--cream)}
 <button role="tab" data-tab="list" aria-selected="true">Locations</button>
 <button role="tab" data-tab="add" aria-selected="false">Add location</button>
 <button role="tab" data-tab="review" aria-selected="false">Add review</button>
+<button role="tab" data-tab="stats" aria-selected="false">Stats</button>
 <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
 </div>
 
@@ -141,6 +142,20 @@ body{background:var(--cream)}
 <p class="msg" id="rev-msg"></p>
 <button class="btn wide" type="submit">Save review</button>
 </form>
+</div>
+
+<!-- stats -->
+<div data-pane="stats" hidden>
+<h1>Stats</h1>
+<div class="card" id="stats-off" hidden>
+<p class="sub-h">Not set up yet</p>
+<p style="margin:0;font-size:14px;opacity:.8">Add UMAMI_WEBSITE_ID and UMAMI_SHARE_URL in Netlify (Project configuration → Environment variables), then redeploy.</p>
+</div>
+<p class="msg" id="stats-msg"></p>
+<div id="stats-on" hidden>
+<p style="margin:0 0 10px;font-size:14px;opacity:.8">Visitors, pages, time on site, where people come from, and button clicks (Waze, Call, Maps, videos, Instagram and more) under <strong>Events</strong>. <a id="stats-open" target="_blank" rel="noopener">Open full screen</a></p>
+<iframe id="stats-frame" title="Website stats" style="width:100%;height:1600px;border:0;border-radius:14px;background:#fff"></iframe>
+</div>
 </div>
 
 <!-- settings -->
@@ -285,6 +300,18 @@ body{background:var(--cream)}
     scrollTo(0, 0);
   }
   $$("[data-tab]").forEach((b) => b.addEventListener("click", () => { if (b.dataset.tab === "add") openForm(null); else tab(b.dataset.tab); }));
+  // ----- stats (Umami) -----
+  let statsLoaded = false;
+  $('[data-tab="stats"]').addEventListener("click", async () => {
+    if (statsLoaded) return;
+    $("#stats-msg").textContent = "Loading…";
+    const r = await post({ action: "stats" });
+    $("#stats-msg").textContent = "";
+    if (!r.ok) { $("#stats-msg").textContent = r.data.error || "Couldn't load stats. Try again."; return; }
+    statsLoaded = true;
+    if (!r.data.url) { $("#stats-off").hidden = false; return; }
+    $("#stats-on").hidden = false; $("#stats-frame").src = r.data.url; $("#stats-open").href = r.data.url;
+  });
 
   // ----- add / edit location -----
   const F = { name: "#a-name", nameEn: "#a-en", city: "#a-city", days: "#a-days", address: "#a-address", kosher: "#a-kosher", phone: "#a-phone", score: "#a-score", ep: "#a-ep", verdict: "#a-verdict", video: "#a-video", price: "#a-price" };

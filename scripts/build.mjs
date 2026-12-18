@@ -244,6 +244,11 @@ let latest = REVIEWS.filter((r) => !reviewClosed(r) && !offSite(r.video)).sort((
 const heroThumb = (id) => thumb(id) || `https://i.ytimg.com/vi/${id}/oar2.jpg`;
 
 // ---------- shared markup ----------
+// Visitor stats (Umami, anonymous, no cookies). Set UMAMI_WEBSITE_ID in Netlify to turn it on.
+// Only counts visits on the real domain (not previews or this computer).
+const UMAMI_ID = (process.env.UMAMI_WEBSITE_ID || "").trim();
+const STATS = UMAMI_ID && /^[\w-]{8,64}$/.test(UMAMI_ID) ? `<script defer src="https://cloud.umami.is/script.js" data-website-id="${UMAMI_ID}" data-domains="cholentandchill.com,www.cholentandchill.com"></script>
+<script src="/track.js?v=${V}" defer></script>` : "";
 const FONTS = "https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800;900&family=Suez+One&family=Ultra&display=swap";
 const head = ({ title, desc, url, og = "/og/site.jpg?v=2", ld = [], extra = "" }) => `<!doctype html>
 <html lang="en">
@@ -269,6 +274,7 @@ ${INDEX ? "" : '<meta name="robots" content="noindex">'}
 <link rel="preload" as="font" type="font/woff2" href="/fonts/ultra-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/libre-franklin-latin.woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css?v=${V}">
+${STATS}
 ${extra}
 ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>
@@ -739,7 +745,7 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.cpSync(path.join(SRC, "img"), path.join(OUT, "img"), { recursive: true });
 fs.cpSync(path.join(SRC, "fonts"), path.join(OUT, "fonts"), { recursive: true });
 if (fs.existsSync(path.join(SRC, "og"))) fs.cpSync(path.join(SRC, "og"), path.join(OUT, "og"), { recursive: true });
-for (const f of ["styles.css", "app.js", "page.js", "photos.js", "maplist.js", "favicon.svg", "apple-touch-icon.png"]) if (fs.existsSync(path.join(SRC, f))) fs.copyFileSync(path.join(SRC, f), path.join(OUT, f));
+for (const f of ["styles.css", "app.js", "page.js", "photos.js", "maplist.js", "track.js", "favicon.svg", "apple-touch-icon.png"]) if (fs.existsSync(path.join(SRC, f))) fs.copyFileSync(path.join(SRC, f), path.join(OUT, f));
 write("index.html", home("main"));
 for (const v of ["o1", "o2", "o3"]) write(`mockups/${v}/index.html`, home(v));
 write("admin/index.html", fs.readFileSync(path.join(SRC, "admin.html"), "utf8").replace("__GKEY__", GKEY).replace("/styles.css", `/styles.css?v=${V}`));

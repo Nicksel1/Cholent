@@ -67,6 +67,8 @@ export default async (req) => {
     }
     if (!(await codeOk(s, b.code))) { await new Promise((r) => setTimeout(r, 900)); return json({ error: "Wrong code" }, 401); }
     if (b.action === "check") return json({ ok: true });
+    // Stats tab in Admin: the Umami share link, kept in Netlify (UMAMI_SHARE_URL) so only Admin can see it.
+    if (b.action === "stats") return json({ url: /^https:\/\//.test(process.env.UMAMI_SHARE_URL || "") ? process.env.UMAMI_SHARE_URL : "" });
     if (b.action === "passcode") {
       const n = String(b.newCode || "");
       if (n.length < 4 || n.length > 64) return json({ error: "Use at least 4 characters" }, 400);

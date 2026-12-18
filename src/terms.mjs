@@ -49,10 +49,11 @@ export const TERMS_HTML = `<p class="upd">Last updated: 18 December 2026</p>
 <h2>12. Privacy</h2>
 <p>We keep things simple:</p>
 <ul>
-<li><strong>No accounts and no ad tracking.</strong> You can use the Site without signing up, and we don't sell your information.</li>
+<li><strong>No accounts and no ad tracking.</strong> You can use the Site without signing up, we don't use advertising trackers, and we don't sell your information.</li>
+<li><strong>Anonymous visit statistics.</strong> To understand how the Site is used, we count visits, pages viewed, time on the Site, where visitors come from (for example Instagram or Google), device type, country, and which buttons are pressed (such as Waze, Call or playing a video), including search words typed into the Site. We use Umami for this. It doesn't use cookies and doesn't identify you personally.</li>
 <li><strong>What you send us.</strong> If you suggest a location or contact us, we receive what you choose to send (for example your name and phone number or email) and use it only to handle your message. You can ask us to delete it at any time by contacting <a href="mailto:info@cholentandchill.com">info@cholentandchill.com</a>.</li>
 <li><strong>Other services.</strong> When videos, maps or photos from YouTube or Google load on the Site, those companies may receive technical information such as your IP address, under their own privacy policies. YouTube videos are shown in privacy-enhanced mode (youtube-nocookie.com).</li>
-<li><strong>Basic site statistics.</strong> Our hosting provider may keep standard technical logs (such as page visits) to run and protect the Site.</li>
+<li><strong>Basic site statistics.</strong> Our hosting provider may also keep standard technical logs (such as page visits) to run and protect the Site.</li>
 </ul>
 <h2>13. No guarantees</h2>
 <p>The Site is provided <strong>"as is" and "as available"</strong>. We don't guarantee that the Site or its information is complete, accurate, current or always available, or that it's free of errors.</p>
