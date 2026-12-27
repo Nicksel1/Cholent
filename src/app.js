@@ -378,6 +378,7 @@
   function sheetHtml(s) {
     const media = s.v
       ? `<div class="d-media"><img src="${s.im}" alt="" style="object-position:50% 30%"><span class="play" aria-hidden="true"><span>${ICON.play}</span></span><button type="button" data-yt="${s.v}" data-vertical="${s.vv}" aria-label="Watch the review"></button>${s.ep ? `<span class="cap">${esc(s.ep)}</span>` : ""}</div>`
+      : s.ph ? `<div class="d-media"><img src="${s.ph}" alt="" style="object-position:50% 50%"></div>`
       : s.pid ? `<div class="d-media gp" data-pid="${s.pid}"><span class="tile" aria-hidden="true">${esc(s.l)}</span></div>` : "";
     const name = s.e ? `<span class="en">${esc(s.e)}</span>` : `<span lang="he" dir="rtl">${esc(s.n)}</span>`;
     const tonight = openTonight(s.d);
@@ -463,8 +464,8 @@ ${s.u ? `<a class="more-link" href="${s.u}">Full page →</a>` : ""}`;
     li.className = "row" + (x.cl ? " closed" : ""); li.dataset.id = x.i;
     // rated (filmed): episode thumbnail. Not rated: Google Maps photo, or the video if there's no Google listing.
     const vimg = x.v ? (x.im || yt(x.v)) : "";
-    const pid = (x.s != null && vimg) ? "" : x.pid;
-    const img = pid ? "" : vimg;
+    const pid = x.ph || (x.s != null && vimg) ? "" : x.pid;
+    const img = x.ph || (pid ? "" : vimg);
     li.innerHTML = `<a href="${x.u || x.g}"${x.u ? "" : ' target="_blank" rel="noopener"'}><span class="ph"${pid ? ` data-pid="${pid}"` : ""}>${img ? `<img src="${img}" alt="" loading="lazy" width="64" height="64">` : `<span class="tile" aria-hidden="true">${esc(x.l)}</span>`}</span>
 <span class="nm"><strong>${x.e ? `<span class="en">${esc(x.e)}</span>` : `<span lang="he" dir="rtl">${esc(x.n)}</span>`}</strong><span class="sub">${esc(x.c)} · ${esc(DAYS[x.d] || x.d)}</span></span>
 <span class="side">${x.cl ? '<span class="tag closed-tag">Closed</span>' : ""}${x.s != null ? `<span class="stamp sm ${x.s >= 9 ? "top" : ""}">${x.s.toFixed(1)}<small>/10</small></span>` : x.v ? '<span class="tag">Video</span>' : ""}<span class="dist"></span></span></a>`;

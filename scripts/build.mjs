@@ -79,6 +79,7 @@ const vidMeta = Object.fromEntries([...savedVideos, ...rawVideos].map((v) => [v.
 const isVertical = (id) => vidMeta[id] ? vidMeta[id].short !== false : true;
 const localThumb = (id) => fs.existsSync(path.join(SRC, "img/ep", id + ".webp")) ? `/img/ep/${id}.webp` : null;
 // Saved thumbnail if there is one, otherwise YouTube's own (new videos don't have a saved one).
+const ownPhoto = (id) => { const f = ["webp", "jpg"].map((e) => `img/spots/${id}.${e}`).find((x) => fs.existsSync(path.join(SRC, x))); return f ? "/" + f : ""; };
 const thumb = (id) => id ? localThumb(id) || `https://i.ytimg.com/vi/${id}/${vidMeta[id]?.short === false ? "hqdefault" : "oar2"}.jpg` : null;
 
 // ---------- review dates ----------
@@ -199,6 +200,9 @@ for (const s of spots) {
   s.video = s.review?.video || null;
   s.img = (s.video && thumb(s.video)) || "";
   s.real = !!s.img;
+  // His own photo (src/img/spots/<id>.webp), for locations without a rating: shown instead of the Google photo.
+  // Rated spots keep the episode thumbnail.
+  s.photo = s.score == null ? ownPhoto(s.id) : "";
   s.cityLabel = s.city || "Israel";
   s.display = s.en || s.name;
   s.he = hasHe(s.name) ? s.name : "";
@@ -302,6 +306,7 @@ const rowPhoto = (s) => {
   const ytImg = s.video ? (s.img || `https://i.ytimg.com/vi/${s.video}/hqdefault.jpg`) : "";
   const img = (src) => `<span class="ph"><img src="${src}" alt="" loading="lazy" decoding="async" width="64" height="64"></span>`;
   if (s.score != null && ytImg) return img(ytImg);
+  if (s.photo) return img(s.photo);
   if (s.placeId) return `<span class="ph" data-pid="${s.placeId}"><span class="tile" aria-hidden="true">${esc(initial(s))}</span></span>`;
   if (ytImg) return img(ytImg);
   return `<span class="ph"><span class="tile" aria-hidden="true">${esc(initial(s))}</span></span>`;
@@ -329,7 +334,7 @@ ${rowPhoto(s)}
 const clientSpot = (s) => ({
   i: s.id, n: s.display, e: s.en || "", h: s.he, al: s.alias.trim(), c: s.cityLabel, ch: CITY_HE[s.city] || "", a: s.address || "", la: s.lat, lo: s.lng, p: s.phone ? fmtPhone(s.phone) : "",
   t: s.phone ? tel(s.phone) : "", d: s.days, k: s.kosher || "", s: s.score, v: s.video, vv: s.video ? isVertical(s.video) : true,
-  q: s.review?.verdict || "", pr: s.review?.price || "", cm: !!s.review?.comped, im: s.real ? s.img : "", pid: s.placeId || "", l: initial(s), real: s.real, u: s.url, w: wazeUrl(s), g: gmapsUrl(s),
+  q: s.review?.verdict || "", pr: s.review?.price || "", cm: !!s.review?.comped, im: s.real ? s.img : "", ph: s.photo || undefined, pid: s.placeId || "", l: initial(s), real: s.real, u: s.url, w: wazeUrl(s), g: gmapsUrl(s),
   ep: s.review?.ep || "", cl: s.closed ? 1 : 0,
 });
 
@@ -443,7 +448,7 @@ ${eps.map((v, i) => { const r = revByVideo[v.id]; const t = r ? r.name : cleanTi
 };
 
 // ---------- mockup building blocks ----------
-const cardPhoto = (s) => s.real
+const cardPhoto = (s) => s.photo ? `<span class="cph"><img src="${s.photo}" alt="" loading="lazy" decoding="async" width="480" height="600"></span>` : s.real
   ? `<span class="cph"><img src="${s.img}" alt="" loading="lazy" decoding="async" width="480" height="600"></span>`
   : `<span class="cph gp"${s.placeId ? ` data-pid="${s.placeId}"` : ""}><span class="tile" aria-hidden="true">${esc(initial(s))}</span></span>`;
 const card = (s) => `<li class="row card" data-id="${s.id}"><a href="${s.url}">
@@ -647,6 +652,7 @@ const media = (s) => {
     const v = isVertical(s.video);
     return `<div class="media ${v ? "v" : "h"}"><img src="${s.img}" fetchpriority="high" alt="${esc(s.display)}, from the episode" width="480" height="${v ? 853 : 270}"><span class="play" aria-hidden="true"><span>${ICON.play}</span></span><button type="button" data-yt="${s.video}" data-vertical="${v}" aria-label="Watch the review of ${esc(s.display)}"></button></div>`;
   }
+  if (s.photo) return `<div class="media h"><img src="${s.photo}" fetchpriority="high" alt="${esc(s.display)}" width="800" height="450"></div>`;
   return s.placeId ? `<div class="media h gp" data-pid="${s.placeId}"><span class="tile" aria-hidden="true">${esc(initial(s))}</span></div>` : "";
 };
 const facts = (s) => `<dl class="facts">
@@ -681,11 +687,11 @@ function spotPage(s) {
     servesCuisine: ["Kosher", "Jewish"], url: SITE + s.url, telephone: s.phone ? "+972" + s.phone.replace(/\D/g, "").replace(/^0/, "") : undefined,
     address: { "@type": "PostalAddress", streetAddress: s.address || undefined, addressLocality: s.city || undefined, addressCountry: "IL" },
     geo: s.lat ? { "@type": "GeoCoordinates", latitude: s.lat, longitude: s.lng } : undefined,
-    image: s.real ? SITE + s.img : undefined,
+    image: s.real ? SITE + s.img : s.photo ? SITE + s.photo : undefined,
     review: s.score != null ? { "@type": "Review", author: { "@type": "Person", name: "Nechemiah Seltzer" }, datePublished: r.date, reviewBody: r.verdict, reviewRating: { "@type": "Rating", ratingValue: s.score, bestRating: 10, worstRating: 0 } } : undefined,
   };
   const og = s.score != null ? `/og/${s.id}.jpg` : "/og/site.jpg?v=2";
-  const gkey = s.placeId && !s.real;
+  const gkey = s.placeId && !s.real && !s.photo;
   return head({ title, desc, url: s.url, og, ld: [ld], extra: gkey ? '<link rel="preconnect" href="https://maps.googleapis.com"><link rel="preconnect" href="https://maps.gstatic.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com">' : "" }) + header(false) + `
 <main id="main" tabindex="-1">
 ${s.closed ? CLOSED_BANNER : ""}<div class="wrap crumbs"><a href="/#locations">All locations</a>${s.city && CITY_PAGES.includes(s.city) ? ` / <a href="/cities/${citySlug(s.city)}/">${esc(s.city)}</a>` : ""}</div>
