@@ -972,3 +972,31 @@ a,button,summary,.btn,.chip,.icon-btn,.frame,.row>a,.top-card a,.ep,.f-card{-web
 .terms ul{padding-left:22px;margin:8px 0}
 .terms li{margin:4px 0}
 .ftr .base a{color:inherit}
+
+/* Top 5 of the year page: same look as his status posts */
+.best section{padding:8px 0 64px}
+.best h1{margin:6px 0 10px}
+.best-intro{color:var(--ink-2);font-size:17px;max-width:46ch;margin:0 0 28px}
+.bo-list{list-style:none;margin:0;padding:0;display:grid;gap:28px;max-width:640px}
+.bo-card{background:#000;color:#f6f1e7;border-radius:16px;overflow:hidden}
+.bo-photo{position:relative;aspect-ratio:1600/1215;background:#1a1a1a;container-type:inline-size}
+.bo-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.bo-logo{position:absolute;left:5.2%;top:0;width:21.6%;height:19.6%;background:#000;color:#fff;border-radius:0 0 2.2cqw 2.2cqw;font:400 4.1cqw/.88 var(--f-display);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bo-logo b{color:var(--tan);font-weight:400;font-size:3.6cqw;line-height:.6}
+.bo-rank{position:absolute;left:73.2%;top:75.1%;width:21.8%;aspect-ratio:1;box-sizing:border-box;border-radius:50%;background:#ff7a1f;border:1.6cqw solid #000;color:#000;display:grid;place-items:center;font:400 11cqw/1 var(--f-display);z-index:1}
+.bo-body{padding:26px 5.6% 22px}
+.bo-card h2{font:400 clamp(28px,7vw,44px)/1.05 var(--f-display);margin:0 0 10px;color:#f6f1e7}
+.bo-line{margin:0 0 18px;font-size:clamp(16px,4.2vw,19px);line-height:1.4;color:#eee}
+.bo-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:16px 0 0;border-top:1px solid #3a3a3a}
+.bo-facts dt{color:var(--tan,#d9a55b);font-weight:700;font-size:13px;letter-spacing:.02em;margin:0 0 4px}
+.bo-facts dd{margin:0;font-size:15px;line-height:1.3;color:#f6f1e7}
+.bo-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}
+.bo-link,.bo-handle{color:#f6f1e7;font-weight:700;font-size:15px}
+.bo-link{text-decoration:none}.bo-link:hover{text-decoration:underline}
+.bo-foot{flex-wrap:wrap}
+.bo-watch{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;border:0;background:#f6f1e7;color:#000;font:700 14px/1 var(--f-body,inherit);cursor:pointer}
+.bo-watch:hover{background:#fff}
+.bo-comp{background:#d42a24;color:#fff;font-weight:700;font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap}
+.best-more{margin:36px 0 0}
+@media (max-width:420px){.bo-facts{grid-template-columns:1fr 1fr}}
+@media (min-width:860px){.bo-list{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;gap:32px}}
