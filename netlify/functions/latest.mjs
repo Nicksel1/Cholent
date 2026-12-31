@@ -22,6 +22,13 @@ async function rebuildForNewReviews(list, spots) {
   const hook = process.env.BUILD_HOOK_URL;
   if (!hook || !spots) return;
   const onSite = new Set(spots.map((s) => s.video).filter(Boolean));
+  // Videos of locations added or edited in Admin, and hidden videos, count as already handled: the build never
+  // adds them as new locations, so rebuilding for them would repeat every 6 hours forever (this used up the credits).
+  try {
+    const d = (await store().get("data", { type: "json" })) || {};
+    [...(d.added || []), ...Object.values(d.edits || {})].forEach((x) => x && x.video && onSite.add(x.video));
+    (d.videos || []).forEach((v) => onSite.add(v));
+  } catch (_) { return; }
   if (!list.some((v) => v.score != null && v.place && !onSite.has(v.id))) return;
   const s = store(), last = await s.get("autoBuildAt").catch(() => null);
   if (last && Date.now() - Number(last) < 6 * 3600e3) return;

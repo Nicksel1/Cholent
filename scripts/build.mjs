@@ -7,6 +7,7 @@ import { NAMES_EN, autoEn } from "../src/data/names-en.mjs";
 import { syncVideos } from "./youtube.mjs";
 import { autoSpots } from "./auto-spots.mjs";
 import { TERMS_HTML } from "../src/terms.mjs";
+import { BEST_OF } from "../src/data/best-of.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const SRC = path.join(ROOT, "src");
@@ -79,6 +80,7 @@ const vidMeta = Object.fromEntries([...savedVideos, ...rawVideos].map((v) => [v.
 const isVertical = (id) => vidMeta[id] ? vidMeta[id].short !== false : true;
 const localThumb = (id) => fs.existsSync(path.join(SRC, "img/ep", id + ".webp")) ? `/img/ep/${id}.webp` : null;
 // Saved thumbnail if there is one, otherwise YouTube's own (new videos don't have a saved one).
+const ownPhoto = (id) => { const f = ["webp", "jpg"].map((e) => `img/spots/${id}.${e}`).find((x) => fs.existsSync(path.join(SRC, x))); return f ? "/" + f : ""; };
 const thumb = (id) => id ? localThumb(id) || `https://i.ytimg.com/vi/${id}/${vidMeta[id]?.short === false ? "hqdefault" : "oar2"}.jpg` : null;
 
 // ---------- review dates ----------
@@ -199,6 +201,9 @@ for (const s of spots) {
   s.video = s.review?.video || null;
   s.img = (s.video && thumb(s.video)) || "";
   s.real = !!s.img;
+  // His own photo (src/img/spots/<id>.webp), for locations without a rating: shown instead of the Google photo.
+  // Rated spots keep the episode thumbnail.
+  s.photo = s.score == null ? ownPhoto(s.id) : "";
   s.cityLabel = s.city || "Israel";
   s.display = s.en || s.name;
   s.he = hasHe(s.name) ? s.name : "";
@@ -302,6 +307,7 @@ const rowPhoto = (s) => {
   const ytImg = s.video ? (s.img || `https://i.ytimg.com/vi/${s.video}/hqdefault.jpg`) : "";
   const img = (src) => `<span class="ph"><img src="${src}" alt="" loading="lazy" decoding="async" width="64" height="64"></span>`;
   if (s.score != null && ytImg) return img(ytImg);
+  if (s.photo) return img(s.photo);
   if (s.placeId) return `<span class="ph" data-pid="${s.placeId}"><span class="tile" aria-hidden="true">${esc(initial(s))}</span></span>`;
   if (ytImg) return img(ytImg);
   return `<span class="ph"><span class="tile" aria-hidden="true">${esc(initial(s))}</span></span>`;
@@ -310,7 +316,7 @@ const footer = () => `<footer class="ftr"><div class="wrap">
 <div><a class="logo" href="/">Cholent <span class="amp">&amp;</span> Chill</a></div>
 <div><p class="fh">Cities</p><ul>${CITY_PAGES.slice(0, 6).map((c) => `<li><a href="/cities/${citySlug(c)}/">${esc(c)}</a></li>`).join("")}</ul></div>
 <div><p class="fh">More cities</p><ul>${CITY_PAGES.slice(6, 12).map((c) => `<li><a href="/cities/${citySlug(c)}/">${esc(c)}</a></li>`).join("")}<li><a href="/#locations">All locations</a></li></ul></div>
-<div><p class="fh">Follow</p><ul><li><a href="${IG}" target="_blank" rel="noopener">Instagram</a></li><li><a href="${YT}" target="_blank" rel="noopener">YouTube</a></li><li><a href="/#add">Add a location</a></li></ul></div>
+<div><p class="fh">Follow</p><ul><li><a href="${IG}" target="_blank" rel="noopener">Instagram</a></li><li><a href="${YT}" target="_blank" rel="noopener">YouTube</a></li><li><a href="/#add">Add a location</a></li>${BEST_YEARS.map((y) => `<li><a href="/best-of-${y}/">Top 5 of ${y}</a></li>`).join("")}</ul></div>
 <div class="base"><span>© ${new Date().getFullYear()} Cholent &amp; Chill · <a href="/terms/">Terms of Use</a></span><span><a href="/admin/" style="color:inherit;text-decoration:none">Admin</a></span></div>
 </div></footer>
 <dialog class="player" id="player" aria-label="Video"><div class="box"><button class="icon-btn x" type="button" data-close aria-label="Close video">${ICON.x}</button><iframe title="Episode" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></dialog>`;
@@ -329,7 +335,7 @@ ${rowPhoto(s)}
 const clientSpot = (s) => ({
   i: s.id, n: s.display, e: s.en || "", h: s.he, al: s.alias.trim(), c: s.cityLabel, ch: CITY_HE[s.city] || "", a: s.address || "", la: s.lat, lo: s.lng, p: s.phone ? fmtPhone(s.phone) : "",
   t: s.phone ? tel(s.phone) : "", d: s.days, k: s.kosher || "", s: s.score, v: s.video, vv: s.video ? isVertical(s.video) : true,
-  q: s.review?.verdict || "", pr: s.review?.price || "", cm: !!s.review?.comped, im: s.real ? s.img : "", pid: s.placeId || "", l: initial(s), real: s.real, u: s.url, w: wazeUrl(s), g: gmapsUrl(s),
+  q: s.review?.verdict || "", pr: s.review?.price || "", cm: !!s.review?.comped, im: s.real ? s.img : "", ph: s.photo || undefined, pid: s.placeId || "", l: initial(s), real: s.real, u: s.url, w: wazeUrl(s), g: gmapsUrl(s),
   ep: s.review?.ep || "", cl: s.closed ? 1 : 0,
 });
 
@@ -404,7 +410,7 @@ ${eps.map((v, i) => { const r = revByVideo[v.id]; const t = r ? r.name : cleanTi
 </div></section>`,
 
   about: () => `<section class="follow" id="about"><div class="wrap">
-<div class="f-head"><div class="portrait"><img src="/img/nechemiah.webp" alt="Nechemiah Seltzer" loading="lazy" width="760" height="774"></div>
+<div class="f-head"><div class="portrait"><img src="/img/nechemiah-420.webp" srcset="/img/nechemiah-420.webp 420w, /img/nechemiah.webp 760w" sizes="140px" alt="Nechemiah Seltzer" loading="lazy" width="760" height="774"></div>
 <div><h2>Follow along</h2><p class="role">New review every Thursday</p></div></div>
 <div class="f-cards">
 <a class="f-card" href="${IG}" target="_blank" rel="noopener">${ICON.ig}<span><strong>Instagram</strong><span>@cholent.and.chill</span></span><i aria-hidden="true">→</i></a>
@@ -443,7 +449,7 @@ ${eps.map((v, i) => { const r = revByVideo[v.id]; const t = r ? r.name : cleanTi
 };
 
 // ---------- mockup building blocks ----------
-const cardPhoto = (s) => s.real
+const cardPhoto = (s) => s.photo ? `<span class="cph"><img src="${s.photo}" alt="" loading="lazy" decoding="async" width="480" height="600"></span>` : s.real
   ? `<span class="cph"><img src="${s.img}" alt="" loading="lazy" decoding="async" width="480" height="600"></span>`
   : `<span class="cph gp"${s.placeId ? ` data-pid="${s.placeId}"` : ""}><span class="tile" aria-hidden="true">${esc(initial(s))}</span></span>`;
 const card = (s) => `<li class="row card" data-id="${s.id}"><a href="${s.url}">
@@ -513,7 +519,7 @@ Object.assign(SEC, {
 <div class="wrap eat-grid">
 <div class="eat-left">
 <header class="eat-intro">
-<div class="eat-face"><img src="/img/nechemiah.webp" alt="Nechemiah Seltzer" width="760" height="774"></div>
+<div class="eat-face"><img src="/img/nechemiah-420.webp" srcset="/img/nechemiah-420.webp 420w, /img/nechemiah.webp 760w" sizes="140px" alt="Nechemiah Seltzer" width="760" height="774"></div>
 <span class="eat-kick">Leil Shishi</span>
 <h1>${H1}</h1>
 <p class="eat-dek">The ${ranked.length} best cholents in Israel</p>
@@ -582,18 +588,18 @@ const pic = (n) => `<picture><source media="(min-width:760px)" srcset="/img/hero
 Object.assign(SEC, {
   heroMix: () => `<section class="ho ho2 mix"><img class="rbowl" src="/img/hero/real-bowl.webp" alt="" fetchpriority="high" width="1500" height="2000">
 <div class="wrap">
-<a class="byline" href="#about"><img src="/img/nechemiah.webp" alt="" width="76" height="77"><span>Nechemiah Seltzer<small>The Cholent Guy</small></span></a>
+<a class="byline" href="#about"><img src="/img/nechemiah-420.webp" srcset="/img/nechemiah-420.webp 420w, /img/nechemiah.webp 760w" sizes="140px" alt="" width="76" height="77"><span>Nechemiah Seltzer<small>The Cholent Guy</small></span></a>
 <h1>${H1}</h1>${hs()}${weekCard()}</div>
 <a class="photo-credit" href="https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Hamin_(Cholent)_cooked_overnight_for_Shabbat.jpg" target="_blank" rel="noopener">Photo: Liat Portal, CC BY-SA 4.0</a></section>`,
   heroMe: () => `<section class="hero me"><div class="wrap">
 <div class="me-txt"><h1>${H1}</h1>${hs("light")}${weekCard()}</div>
-<a class="me-pic" href="#about"><span class="disc"><img src="/img/nechemiah.webp" alt="Nechemiah Seltzer" width="760" height="774" fetchpriority="high"></span><span class="me-name">Nechemiah Seltzer<small>The Cholent Guy</small></span></a>
+<a class="me-pic" href="#about"><span class="disc"><img src="/img/nechemiah-420.webp" srcset="/img/nechemiah-420.webp 420w, /img/nechemiah.webp 760w" sizes="140px" alt="Nechemiah Seltzer" width="760" height="774" fetchpriority="high"></span><span class="me-name">Nechemiah Seltzer<small>The Cholent Guy</small></span></a>
 </div></section>`,
   heroBowl: () => `<section class="hb"><div class="wrap">
 <div class="hb-txt"><h1>${H1}</h1>
 <div class="hero-cta"><a class="btn tan" href="#locations">${ICON.search} Find a location</a><a class="btn ghost inv" href="#top-rated">Top rated</a></div></div>
 <div class="hb-art">
-<img class="hb-bowl" src="/img/hero/bowl-real.webp" alt="" width="1100" height="1100" fetchpriority="high">
+<img class="hb-bowl" src="/img/hero/bowl-real.webp" srcset="/img/hero/bowl-real-800.webp 800w, /img/hero/bowl-real.webp 1100w" sizes="(min-width:860px) 610px, 92vw" alt="" width="1100" height="1100" fetchpriority="high">
 <button class="frame" type="button" data-yt="${latest.video}" data-vertical="${isVertical(latest.video)}">
 <span class="frame-img"><img src="${heroThumb(latest.video)}" alt="" width="480" height="853"><span class="play"><span>${ICON.play}</span></span>${stamp(latest.score)}</span>
 <span class="frame-cap"><span class="label">This week's episode</span><strong>${esc(latest.name)}</strong><span class="meta">${esc(latest.place)}</span></span>
@@ -620,7 +626,7 @@ function home(variant = "main") {
     { "@context": "https://schema.org", "@type": "WebSite", name: "Cholent & Chill", url: SITE + "/" },
     { "@context": "https://schema.org", "@type": "Person", name: "Nechemiah Seltzer", alternateName: "The Cholent Guy", url: SITE + "/", sameAs: [IG, YT] },
   ];
-  const pre = variant === "main" ? `<link rel="preload" as="image" href="/img/hero/bowl-real.webp">` : "";
+  const pre = variant === "main" ? `<link rel="preload" as="image" href="/img/hero/bowl-real.webp" imagesrcset="/img/hero/bowl-real-800.webp 800w, /img/hero/bowl-real.webp 1100w" imagesizes="(min-width:860px) 610px, 92vw">` : "";
   return head({
     title: "Cholent & Chill · Where are you eating tonight?",
     desc: `Israel's #1 cholent directory. ${total} Leil Shishi locations, reviewed by Nechemiah Seltzer, The Cholent Guy.`,
@@ -640,6 +646,50 @@ ${variant === "maplist" ? `<script src="/maplist.js?v=${V}" defer></script>` : "
 </body></html>`;
 }
 
+// ---------- Top 5 of the year (src/data/best-of.mjs) ----------
+// His own picks in his order, in the same design as his status posts: photo, rank, name, line, Where / Hechsher / Price.
+function bestPage(y) {
+  const picks = BEST_OF[y].map((p) => {
+    const s = p.spot ? spots.find((x) => x.id === p.spot) : null;
+    if (p.spot && !s) console.log(`Top 5 of ${y}: no location with id "${p.spot}" (shown without a link)`);
+    return { ...p, s };
+  });
+  const title = `Top 5 cholents of ${y} | Cholent & Chill`;
+  const desc = `The Cholent Guy's 5 favourite Thursday night cholents of ${y}: ${picks.map((p) => p.name).join(", ")}.`;
+  const card = (p, i) => `<li class="bo-card">
+<div class="bo-photo">${p.photo ? `<img src="/img/best/${p.photo}" alt="${esc(p.name)}" ${i ? 'loading="lazy" ' : 'fetchpriority="high" '}width="1000" height="759">` : ""}<span class="bo-logo" aria-hidden="true">Cholent<b>&amp;</b>Chill</span><span class="bo-rank"><span class="vh">Number </span>${i + 1}</span></div>
+<div class="bo-body">
+<h2>${esc(p.name)}</h2>
+${p.line ? `<p class="bo-line">${esc(p.line)}</p>` : ""}
+<dl class="bo-facts">
+${p.where ? `<div><dt>Where</dt><dd>${esc(p.where)}</dd></div>` : ""}
+${p.hechsher ? `<div><dt>Hechsher</dt><dd>${esc(p.hechsher)}</dd></div>` : ""}
+${p.price ? `<div><dt>Price</dt><dd>${esc(p.price)}</dd></div>` : ""}
+</dl>
+<div class="bo-foot">${(p.video || p.s?.video) ? `<button class="bo-watch" type="button" data-yt="${p.video || p.s.video}" data-vertical="${isVertical(p.video || p.s.video)}">${ICON.play.replace("<svg", '<svg width="14" height="14"')} Watch the review</button>` : ""}${p.s ? `<a class="bo-link" href="${p.s.url}">See the spot →</a>` : `<span class="bo-handle">@cholent.and.chill</span>`}${p.comped ? '<span class="bo-comp">Meal was comped</span>' : ""}</div>
+</div></li>`;
+  const ld = { "@context": "https://schema.org", "@type": "ItemList", name: `Top 5 cholents of ${y}`, itemListOrder: "https://schema.org/ItemListOrderAscending",
+    itemListElement: picks.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: p.s ? SITE + p.s.url : undefined })) };
+  const first = picks[0]?.photo ? `/img/best/${picks[0].photo}` : undefined;
+  return head({ title, desc, url: `/best-of-${y}/`, ld: [ld], extra: first ? `<link rel="preload" as="image" href="${first}">` : "" }) + header(false) + `
+<main id="main" tabindex="-1" class="best">
+<div class="wrap crumbs"><a href="/">Home</a> / Top 5 of ${y}</div>
+<section><div class="wrap">
+<div class="label">The Cholent Guy's picks</div>
+<h1>Top 5 of ${y}</h1>
+<p class="best-intro">A whole year of Thursday nights. These are the five I keep coming back to.</p>
+<ol class="bo-list">
+${picks.map(card).join("\n")}
+</ol>
+<p class="best-more"><a class="btn ghost" href="/#top-rated">See every rating</a></p>
+</div></section>
+</main>
+${footer()}
+<script src="/page.js?v=${V}" defer></script>
+</body></html>`;
+}
+const BEST_YEARS = Object.keys(BEST_OF).sort().reverse();
+
 // ---------- spot page ----------
 const CLOSED_BANNER = `<div class="closed-banner" role="alert"><div class="wrap"><strong>Closed</strong><span>This place is no longer open. Please don't go there.</span></div></div>`;
 const media = (s) => {
@@ -647,6 +697,7 @@ const media = (s) => {
     const v = isVertical(s.video);
     return `<div class="media ${v ? "v" : "h"}"><img src="${s.img}" fetchpriority="high" alt="${esc(s.display)}, from the episode" width="480" height="${v ? 853 : 270}"><span class="play" aria-hidden="true"><span>${ICON.play}</span></span><button type="button" data-yt="${s.video}" data-vertical="${v}" aria-label="Watch the review of ${esc(s.display)}"></button></div>`;
   }
+  if (s.photo) return `<div class="media h"><img src="${s.photo}" fetchpriority="high" alt="${esc(s.display)}" width="800" height="450"></div>`;
   return s.placeId ? `<div class="media h gp" data-pid="${s.placeId}"><span class="tile" aria-hidden="true">${esc(initial(s))}</span></div>` : "";
 };
 const facts = (s) => `<dl class="facts">
@@ -681,11 +732,11 @@ function spotPage(s) {
     servesCuisine: ["Kosher", "Jewish"], url: SITE + s.url, telephone: s.phone ? "+972" + s.phone.replace(/\D/g, "").replace(/^0/, "") : undefined,
     address: { "@type": "PostalAddress", streetAddress: s.address || undefined, addressLocality: s.city || undefined, addressCountry: "IL" },
     geo: s.lat ? { "@type": "GeoCoordinates", latitude: s.lat, longitude: s.lng } : undefined,
-    image: s.real ? SITE + s.img : undefined,
+    image: s.real ? SITE + s.img : s.photo ? SITE + s.photo : undefined,
     review: s.score != null ? { "@type": "Review", author: { "@type": "Person", name: "Nechemiah Seltzer" }, datePublished: r.date, reviewBody: r.verdict, reviewRating: { "@type": "Rating", ratingValue: s.score, bestRating: 10, worstRating: 0 } } : undefined,
   };
   const og = s.score != null ? `/og/${s.id}.jpg` : "/og/site.jpg?v=2";
-  const gkey = s.placeId && !s.real;
+  const gkey = s.placeId && !s.real && !s.photo;
   return head({ title, desc, url: s.url, og, ld: [ld], extra: gkey ? '<link rel="preconnect" href="https://maps.googleapis.com"><link rel="preconnect" href="https://maps.gstatic.com" crossorigin><link rel="preconnect" href="https://lh3.googleusercontent.com">' : "" }) + header(false) + `
 <main id="main" tabindex="-1">
 ${s.closed ? CLOSED_BANNER : ""}<div class="wrap crumbs"><a href="/#locations">All locations</a>${s.city && CITY_PAGES.includes(s.city) ? ` / <a href="/cities/${citySlug(s.city)}/">${esc(s.city)}</a>` : ""}</div>
@@ -752,11 +803,12 @@ write("admin/index.html", fs.readFileSync(path.join(SRC, "admin.html"), "utf8").
 if (fs.existsSync(path.join(SRC, "mockups.html"))) write("mockups/index.html", fs.readFileSync(path.join(SRC, "mockups.html"), "utf8"));
 for (const s of spots) write(`spots/${s.id}/index.html`, spotPage(s));
 for (const c of CITY_PAGES) write(`cities/${citySlug(c)}/index.html`, cityPage(c));
+for (const y of BEST_YEARS) write(`best-of-${y}/index.html`, bestPage(y));
 write("terms/index.html", head({ title: "Terms of Use | Cholent & Chill", desc: "Terms of Use for Cholent & Chill, the independent cholent review and directory site: kashrut, reviews, business listings, privacy and more.", url: "/terms/" }) + header(false) + `<main id="main" class="terms"><div class="wrap"><h1>Terms of Use</h1>
 ${TERMS_HTML}
 </div></main>` + footer() + "</body></html>");
 write("404.html", head({ title: "Not found | Cholent & Chill", desc: "This page doesn't exist.", url: "/404" }) + header(false) + `<main id="main" class="notfound"><div class="wrap"><h1>Empty pot.</h1><p><a class="btn" href="/">Home</a></p></div></main>` + footer() + "</body></html>");
-const urls = ["/", "/terms/", ...CITY_PAGES.map((c) => `/cities/${citySlug(c)}/`), ...spots.map((s) => s.url)];
+const urls = ["/", "/terms/", ...BEST_YEARS.map((y) => `/best-of-${y}/`), ...CITY_PAGES.map((c) => `/cities/${citySlug(c)}/`), ...spots.map((s) => s.url)];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", INDEX ? `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n` : "User-agent: *\nDisallow: /\n");
 write("data/spots.json", JSON.stringify(spots.map((s) => ({ id: s.id, auto: s.auto ? (s.autoPin ? "pin" : "yes") : undefined, name: s.name, nameEn: s.en || "", city: s.city || "", address: s.address || "", days: s.days, kosher: s.kosher || "", phone: s.phone || "", lat: s.lat ?? null, lng: s.lng ?? null, placeId: s.placeId || "", score: s.score, verdict: s.review?.verdict || "", video: s.video || "", ep: s.review?.ep || "", price: s.review?.price || "" }))));

@@ -2,7 +2,8 @@
   "name": "cholent-chill",
   "private": true,
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs && npx -y serve dist -l 3000"
   },
   "dependencies": {
     "@vercel/blob": "^1.0.0",
